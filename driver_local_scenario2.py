@@ -8,6 +8,7 @@ import osmnx as ox
 import json as js
 import time
 import itertools
+from redis_distance_cache import load_distances
 
 MUSEUM_FILE_PATH = 'data/manhattan_ny_museums.csv'
 AIRBNB_FILE_PATH = 'data/new_york_airbnb_2024.csv'
@@ -80,11 +81,11 @@ def find_optimal_airbnb_preload(airbnb_data, museum_data, road_network):
 
 
 def bruteforce_shortest_path(airbnb_data, museum_data):
-    preload = js.load(open(SHORTEST_DISTANCES_FILE_PATH, 'r'))
     airbnb_nodes = js.load(open(AIRBNB_NODES_FILE_PATH, "r"))
     museum_nodes = [
         ox.distance.nearest_nodes(road_network, row['lon'], row['lat']) for _, row in museum_data.iterrows()
     ]
+    preload = load_distances(museum_nodes, airbnb_nodes + museum_nodes)
     perm_list = list(itertools.permutations(museum_nodes))
     min_total_distance = float('inf')
     optimal_airbnb = None
